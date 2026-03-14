@@ -1,0 +1,705 @@
+/*
+ * ═══════════════════════════════════════════════════════════════
+ *  TacTix — Premium Tic-Tac-Toe  |  style.css
+ *  Aesthetic: Dark-tech holographic grid with neon accents
+ *  Theme System: CSS variables switched via [data-theme] attribute
+ * ═══════════════════════════════════════════════════════════════
+ */
+
+/* ─────────────────────────────────────────────
+   1. DESIGN TOKENS (CSS Variables)
+   ───────────────────────────────────────────── */
+
+:root {
+  /* === DARK THEME (default) === */
+  --bg-body:          #03050d;
+  --bg-card:          rgba(13, 19, 38, 0.72);
+  --bg-card-solid:    #0d1326;
+  --bg-cell:          rgba(17, 27, 53, 0.60);
+  --bg-cell-hover:    rgba(0, 212, 255, 0.08);
+  --bg-input:         rgba(255,255,255,0.05);
+  --bg-mode-track:    rgba(255,255,255,0.06);
+  --bg-mode-active:   rgba(0, 212, 255, 0.15);
+  --bg-skeleton:      rgba(255,255,255,0.05);
+  --bg-skeleton-shine:rgba(255,255,255,0.10);
+
+  --border-card:      rgba(255,255,255,0.07);
+  --border-cell:      rgba(255,255,255,0.08);
+  --border-cell-hover:rgba(0, 212, 255, 0.35);
+  --border-input:     rgba(255,255,255,0.12);
+  --border-focus:     rgba(0, 212, 255, 0.55);
+
+  --text-primary:     #e8efff;
+  --text-muted:       rgba(180, 196, 230, 0.55);
+  --text-input:       #c8d8f8;
+
+  --accent-x:         #00d4ff;   /* Neon cyan   — Player X */
+  --accent-o:         #ff6b6b;   /* Neon coral  — Player O */
+  --accent-draw:      #a78bfa;   /* Soft purple — Draw     */
+
+  --shadow-card:      0 8px 32px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.04) inset;
+  --shadow-cell:      0 4px 16px rgba(0,0,0,0.35);
+  --shadow-cell-hover:0 0 20px rgba(0, 212, 255, 0.18);
+  --shadow-btn:       0 4px 16px rgba(0,0,0,0.35);
+  --shadow-btn-hover: 0 8px 28px rgba(0,0,0,0.50);
+
+  --glow-x:           0 0 12px rgba(0, 212, 255, 0.55), 0 0 32px rgba(0, 212, 255, 0.20);
+  --glow-o:           0 0 12px rgba(255, 107, 107, 0.55), 0 0 32px rgba(255, 107, 107, 0.20);
+  --glow-win:         0 0 20px currentColor, 0 0 60px rgba(255,255,255,0.15);
+
+  --modal-backdrop:   rgba(3, 5, 13, 0.88);
+  --radius-card:      18px;
+  --radius-cell:      14px;
+  --transition-theme: background 0.45s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* === LIGHT THEME === */
+[data-theme="light"] {
+  --bg-body:          #f0f4ff;
+  --bg-card:          rgba(255,255,255,0.80);
+  --bg-card-solid:    #ffffff;
+  --bg-cell:          rgba(240, 244, 255, 0.85);
+  --bg-cell-hover:    rgba(0, 130, 200, 0.06);
+  --bg-input:         rgba(0,0,0,0.04);
+  --bg-mode-track:    rgba(0,0,0,0.06);
+  --bg-mode-active:   rgba(0, 100, 180, 0.12);
+  --bg-skeleton:      rgba(0,0,0,0.06);
+  --bg-skeleton-shine:rgba(255,255,255,0.70);
+
+  --border-card:      rgba(0,0,0,0.08);
+  --border-cell:      rgba(0,0,0,0.09);
+  --border-cell-hover:rgba(0, 130, 200, 0.40);
+  --border-input:     rgba(0,0,0,0.12);
+  --border-focus:     rgba(0, 100, 180, 0.55);
+
+  --text-primary:     #0f172a;
+  --text-muted:       rgba(15, 23, 42, 0.50);
+  --text-input:       #1e293b;
+
+  --accent-x:         #0080c8;   /* Deep blue   — Player X */
+  --accent-o:         #e53535;   /* Deep red    — Player O */
+  --accent-draw:      #7c3aed;   /* Deep purple — Draw     */
+
+  --shadow-card:      0 4px 24px rgba(0,0,0,0.10), 0 1px 0 rgba(255,255,255,0.90) inset;
+  --shadow-cell:      0 2px 10px rgba(0,0,0,0.08);
+  --shadow-cell-hover:0 4px 18px rgba(0, 100, 180, 0.15);
+  --shadow-btn:       0 2px 10px rgba(0,0,0,0.12);
+  --shadow-btn-hover: 0 6px 22px rgba(0,0,0,0.18);
+
+  --glow-x:           0 0 8px rgba(0, 128, 200, 0.35);
+  --glow-o:           0 0 8px rgba(229, 53, 53, 0.35);
+  --glow-win:         0 0 16px currentColor;
+
+  --modal-backdrop:   rgba(240, 244, 255, 0.90);
+}
+
+/* ─────────────────────────────────────────────
+   2. RESET & BASE
+   ───────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  transition: var(--transition-theme);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth theme transitions on all key elements */
+.glass-card, .cell, .action-btn, .icon-btn,
+.mode-btn, .diff-btn, .player-input,
+.score-block, .turn-badge, .modal-card {
+  transition: var(--transition-theme);
+}
+
+/* ─────────────────────────────────────────────
+   3. BACKGROUND GRADIENT
+   ───────────────────────────────────────────── */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0,212,255,0.055) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,107,107,0.045) 0%, transparent 55%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--bg-body) 40%, transparent 100%);
+  transition: opacity 0.5s ease;
+}
+
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0,128,200,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(229,53,53,0.04) 0%, transparent 55%),
+    var(--bg-body);
+}
+
+/* ─────────────────────────────────────────────
+   4. UTILITY CLASSES
+   ───────────────────────────────────────────── */
+
+/* Color utilities for Tailwind (via CSS vars) */
+.text-muted    { color: var(--text-muted); }
+.text-accent-x { color: var(--accent-x); }
+.text-accent-o { color: var(--accent-o); }
+.text-accent-draw { color: var(--accent-draw); }
+
+/* Gradient title text */
+.title-gradient {
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-x) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* kbd styling */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: 1px solid var(--border-input);
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: 'Outfit', monospace;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────────
+   5. GLASS CARD
+   ───────────────────────────────────────────── */
+
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ─────────────────────────────────────────────
+   6. ICON BUTTONS (header controls)
+   ───────────────────────────────────────────── */
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.icon-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-cell-hover);
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active { transform: translateY(0) scale(0.96); }
+
+/* ─────────────────────────────────────────────
+   7. MODE & DIFFICULTY TOGGLES
+   ───────────────────────────────────────────── */
+
+.mode-toggle {
+  display: inline-flex;
+  background: var(--bg-mode-track);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border-card);
+}
+
+.mode-btn, .diff-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-btn:hover, .diff-btn:hover { color: var(--text-primary); }
+
+.mode-btn.active, .diff-btn.active {
+  background: var(--bg-mode-active);
+  color: var(--accent-x);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+/* ─────────────────────────────────────────────
+   8. PLAYER INPUT
+   ───────────────────────────────────────────── */
+
+.player-input-group { display: flex; flex-direction: column; gap: 6px; }
+
+.player-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.player-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-input);
+  background: var(--bg-input);
+  color: var(--text-input);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.player-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+.player-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.10);
+}
+
+/* ─────────────────────────────────────────────
+   9. TURN INDICATOR BADGE
+   ───────────────────────────────────────────── */
+
+.turn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.turn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.dot-x { background: var(--accent-x); box-shadow: 0 0 6px var(--accent-x); }
+.dot-o { background: var(--accent-o); box-shadow: 0 0 6px var(--accent-o); }
+.dot-draw { background: var(--accent-draw); box-shadow: 0 0 6px var(--accent-draw); }
+
+.turn-text { color: var(--text-primary); }
+
+/* ─────────────────────────────────────────────
+   10. GAME BOARD & CELLS
+   ───────────────────────────────────────────── */
+
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px);
+  aspect-ratio: 1 / 1;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Individual cell */
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-cell);
+  background: var(--bg-cell);
+  border: 1px solid var(--border-cell);
+  box-shadow: var(--shadow-cell);
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(26px, 6vw, 44px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow 0.2s ease;
+}
+
+/* Hover state (only on empty cells) */
+.cell:not(.taken):hover {
+  background: var(--bg-cell-hover);
+  border-color: var(--border-cell-hover);
+  box-shadow: var(--shadow-cell-hover);
+  transform: scale(1.04);
+}
+
+.cell:not(.taken):focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.25);
+}
+
+.cell:not(.taken):active { transform: scale(0.97); }
+
+/* Taken cell — not interactive */
+.cell.taken { cursor: default; }
+
+/* Cell mark: X */
+.cell[data-mark="X"] { color: var(--accent-x); text-shadow: var(--glow-x); }
+
+/* Cell mark: O */
+.cell[data-mark="O"] { color: var(--accent-o); text-shadow: var(--glow-o); }
+
+/* Winning cell highlight */
+.cell.winning {
+  background: rgba(255,255,255,0.04);
+  animation: winPulse 1.2s ease-in-out infinite alternate;
+}
+
+.cell[data-mark="X"].winning {
+  border-color: var(--accent-x);
+  box-shadow: var(--glow-x), var(--shadow-cell);
+}
+
+.cell[data-mark="O"].winning {
+  border-color: var(--accent-o);
+  box-shadow: var(--glow-o), var(--shadow-cell);
+}
+
+/* Mark appear animation */
+.cell-mark-enter {
+  animation: markEnter 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+
+/* Ripple effect inside cell */
+.cell-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  transform: scale(0);
+  animation: rippleAnim 0.55s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────
+   11. SCOREBOARD
+   ───────────────────────────────────────────── */
+
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-player-tag {
+  padding: 3px 10px;
+  border-radius: 50px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tag-x   { background: rgba(0, 212, 255, 0.12); color: var(--accent-x); border: 1px solid rgba(0, 212, 255, 0.25); }
+.tag-o   { background: rgba(255, 107, 107, 0.12); color: var(--accent-o); border: 1px solid rgba(255, 107, 107, 0.25); }
+.tag-draw{ background: rgba(167, 139, 250, 0.12); color: var(--accent-draw); border: 1px solid rgba(167, 139, 250, 0.25); }
+
+.score-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* ─────────────────────────────────────────────
+   12. ACTION BUTTONS
+   ───────────────────────────────────────────── */
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.action-btn:hover {
+  background: var(--bg-cell-hover);
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-2px);
+}
+
+.action-btn:active { transform: translateY(0) scale(0.97); }
+
+.action-btn-danger {
+  border-color: rgba(255, 107, 107, 0.25);
+  color: var(--accent-o);
+}
+
+.action-btn-danger:hover {
+  background: rgba(255, 107, 107, 0.10);
+  border-color: rgba(255, 107, 107, 0.40);
+}
+
+.modal-primary-btn {
+  background: var(--bg-mode-active);
+  border-color: rgba(0, 212, 255, 0.30);
+  color: var(--accent-x);
+}
+
+.modal-primary-btn:hover {
+  background: rgba(0, 212, 255, 0.20);
+}
+
+/* ─────────────────────────────────────────────
+   13. STATISTICS PANEL
+   ───────────────────────────────────────────── */
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.stat-mini {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-card);
+  font-size: 12px;
+  gap: 8px;
+}
+
+/* ─────────────────────────────────────────────
+   14. MODALS
+   ───────────────────────────────────────────── */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-backdrop.hidden { display: none; }
+
+.modal-card {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-card);
+  border-radius: 22px;
+  padding: 32px 28px 24px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+  animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+/* ─────────────────────────────────────────────
+   15. SKELETON LOADER
+   ───────────────────────────────────────────── */
+
+.skeleton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  backdrop-filter: blur(20px);
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 200px;
+}
+
+.skeleton-cell {
+  width: 60px;
+  height: 60px;
+  background: var(--bg-skeleton);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-bar {
+  background: var(--bg-skeleton);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────
+   16. KEYFRAME ANIMATIONS
+   ───────────────────────────────────────────── */
+
+/* App entrance */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Modal / panel entrance */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Mark placement */
+@keyframes markEnter {
+  0%   { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+  70%  { opacity: 1; transform: scale(1.12) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Winning cell pulse */
+@keyframes winPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.045); }
+}
+
+/* Ripple inside cell */
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Score number pop */
+@keyframes numberPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* Skeleton shimmer */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+
+/* Turn indicator pulse dot */
+@keyframes dotPing {
+  0%   { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+/* ─────────────────────────────────────────────
+   17. PARTICLE CANVAS
+   ───────────────────────────────────────────── */
+
+#particleCanvas {
+  opacity: 0.40;
+  transition: opacity 0.5s ease;
+}
+
+[data-theme="light"] #particleCanvas {
+  opacity: 0.15;
+}
+
+/* ─────────────────────────────────────────────
+   18. RESPONSIVE TWEAKS
+   ───────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .game-board { gap: 8px; padding: 12px; border-radius: 18px; }
+  .cell { border-radius: 10px; }
+  .score-number { font-size: 26px; }
+  .modal-card { padding: 24px 20px 20px; }
+}
+
+@media (max-width: 360px) {
+  .game-board { gap: 6px; padding: 10px; }
+  .cell { font-size: 22px; }
+}
+
+/* ─────────────────────────────────────────────
+   19. ACCESSIBILITY — REDUCED MOTION
+   ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   20. SCROLLBAR STYLING (webkit)
+   ───────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-body); }
+::-webkit-scrollbar-thumb { background: var(--border-card); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-input); }
